@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0b0b0f">
+<title>Nosso 2026 ♥</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,800&family=Caveat:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root { --a:#ff4f8b; --b:#ffb347; --c:#7a5cff; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; background:#0b0b0f; overflow:hidden; overscroll-behavior:none; }
+  body { font-family:'Bricolage Grotesque',system-ui,sans-serif; color:#fff; user-select:none; -webkit-user-select:none; }
+
+  #app { position:fixed; inset:0; max-width:520px; margin:0 auto; overflow:hidden; }
+
+  /* fundo animado */
+  .bg { position:absolute; inset:-20%; filter:blur(60px) saturate(1.3); transition:opacity .6s; }
+  .blob { position:absolute; width:60vmax; height:60vmax; border-radius:50%; opacity:.75; animation:float 14s ease-in-out infinite alternate; }
+  .blob:nth-child(1){ background:var(--a); top:-10%; left:-20%; }
+  .blob:nth-child(2){ background:var(--b); bottom:-15%; right:-25%; animation-delay:-5s; }
+  .blob:nth-child(3){ background:var(--c); top:35%; left:20%; width:40vmax; height:40vmax; animation-delay:-9s; }
+  @keyframes float { to { transform:translate(12%,-8%) scale(1.15) rotate(25deg); } }
+  .grain { position:absolute; inset:0; opacity:.12; pointer-events:none; mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+  /* barras de progresso */
+  .bars { position:absolute; top:calc(env(safe-area-inset-top) + 10px); left:10px; right:10px; display:flex; gap:4px; z-index:20; }
+  .bar { flex:1; height:3px; background:rgba(255,255,255,.3); border-radius:3px; overflow:hidden; }
+  .bar i { display:block; height:100%; width:0; background:#fff; }
+
+  /* slides */
+  .slide { position:absolute; inset:0; padding:calc(env(safe-area-inset-top) + 48px) 26px calc(env(safe-area-inset-bottom) + 40px);
+    display:flex; flex-direction:column; justify-content:center; opacity:0; pointer-events:none; }
+  .slide.on { opacity:1; }
+  .slide.on .in { animation:up .8s cubic-bezier(.2,.9,.2,1.1) both; }
+  .in:nth-child(2){animation-delay:.15s!important} .in:nth-child(3){animation-delay:.3s!important}
+  .in:nth-child(4){animation-delay:.45s!important} .in:nth-child(5){animation-delay:.6s!important}
+  @keyframes up { from { opacity:0; transform:translateY(40px) scale(.96); } }
+
+  .kicker { font-size:15px; letter-spacing:.18em; text-transform:uppercase; opacity:.85; margin-bottom:14px; }
+  h1 { font-size:clamp(46px,14vw,72px); line-height:.92; font-weight:800; letter-spacing:-.03em; }
+  h2 { font-size:clamp(34px,10vw,52px); line-height:.95; font-weight:800; letter-spacing:-.02em; }
+  .hand { font-family:'Caveat',cursive; font-size:30px; line-height:1.1; margin-top:18px; }
+  p.sub { font-size:18px; line-height:1.35; opacity:.9; margin-top:16px; max-width:30ch; }
+  .big { font-size:clamp(96px,32vw,170px); font-weight:800; line-height:.85; letter-spacing:-.05em; }
+
+  /* fotos */
+  .polaroid { background:#fff; padding:10px 10px 46px; border-radius:4px; box-shadow:0 20px 50px rgba(0,0,0,.45); position:relative; }
+  .polaroid .ph { aspect-ratio:4/5; border-radius:2px; background:linear-gradient(135deg,#ddd,#aaa) center 22%/cover; }
+  .polaroid span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; padding:0 6px; position:absolute; bottom:10px; left:0; right:0; text-align:center; color:#222; font-family:'Caveat',cursive; font-size:24px; }
+  .stack { position:relative; height:58vh; margin:8px 0 18px; }
+  .stack .polaroid { position:absolute; width:62%; }
+  .stack .polaroid:nth-child(1){ left:2%;  top:4%;  transform:rotate(-8deg); }
+  .stack .polaroid:nth-child(2){ right:2%; top:0;   transform:rotate(6deg); }
+  .stack .polaroid:nth-child(3){ left:19%; top:22%; transform:rotate(-2deg); }
+  .stack.n1 .polaroid:nth-child(1){ width:80%; left:10%; top:0; transform:rotate(-3deg); }
+  /* 2 e 3 fotos: lado a lado, sem cobrir uma à outra */
+  .stack.n2, .stack.n3 { display:flex; flex-wrap:wrap; justify-content:center; align-content:center; gap:16px 12px; height:auto; min-height:0; }
+  .stack.n2 .polaroid, .stack.n3 .polaroid { position:relative; left:auto!important; right:auto!important; top:auto!important; width:calc(50% - 6px); padding:7px 7px 34px; }
+  .stack.n2 .polaroid span, .stack.n3 .polaroid span { font-size:19px; bottom:6px; }
+  .stack.n2 .polaroid:nth-child(1){ transform:rotate(-4deg); margin-top:18px; }
+  .stack.n2 .polaroid:nth-child(2){ transform:rotate(3deg); }
+  .stack.n3 .polaroid { width:calc(46% - 6px); }
+  .stack.n3 .ph { aspect-ratio:1; }
+  .stack.n3 .polaroid:nth-child(1){ transform:rotate(-4deg); }
+  .stack.n3 .polaroid:nth-child(2){ transform:rotate(3deg); margin-top:12px; }
+  .stack.n3 .polaroid:nth-child(3){ transform:rotate(-2deg); }
+  .tape { position:absolute; top:-12px; left:50%; width:80px; height:24px; margin-left:-40px; background:rgba(255,240,200,.75); transform:rotate(-4deg); z-index:2; }
+  .slide.on .stack .polaroid { animation:drop .9s cubic-bezier(.2,1.2,.3,1) both; }
+  .slide.on .stack .polaroid:nth-child(2){ animation-delay:.2s } .slide.on .stack .polaroid:nth-child(3){ animation-delay:.4s }
+  @keyframes drop { from { opacity:0; transform:translateY(-60px) rotate(20deg) scale(1.2); } }
+
+  .nums { display:grid; grid-template-columns:1fr 1fr; gap:18px 14px; margin-top:8px; }
+  .nums .big { font-size:64px; } .nums p { font-size:15px; line-height:1.25; opacity:.9; margin-top:4px; }
+  .cap { margin-top:4px; padding-left:14px; border-left:4px solid #fff; }
+  .cap h3 { font-size:25px; line-height:1.05; font-weight:800; letter-spacing:-.02em; text-shadow:0 2px 18px rgba(0,0,0,.25); }
+  .cap p { font-family:'Caveat',cursive; font-size:24px; line-height:1.1; margin-top:6px; opacity:.95; }
+  .cap p::before { content:"♥ "; color:#fff; opacity:.8; font-size:18px; }
+  .dot { color:var(--b); }
+  .nums { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:16px; }
+  .tile { position:relative; background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.28); border-radius:20px; padding:14px 14px 12px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); overflow:hidden; }
+  .tile .emo { position:absolute; right:8px; top:6px; font-size:30px; transform:rotate(12deg); }
+  .tile b { display:block; font-size:54px; line-height:.9; font-weight:800; letter-spacing:-.04em; }
+  .tile em { display:block; font-style:normal; font-weight:800; font-size:15px; margin-top:4px; }
+  .tile small { display:block; font-family:'Caveat',cursive; font-size:18px; opacity:.85; line-height:1; margin-top:2px; }
+  .love { display:flex; align-items:center; gap:14px; margin-top:12px; background:#fff; color:#d6336c; border-radius:20px; padding:10px 16px; }
+  .love b { font-size:52px; line-height:1; }
+  .love span { font-weight:800; font-size:15px; line-height:1.2; } .love i { font-family:'Caveat',cursive; font-weight:600; font-size:19px; font-style:normal; }
+  .month { font-size:clamp(54px,17vw,88px); font-weight:800; line-height:.85; letter-spacing:-.04em; }
+
+  /* ranking estilo "top" */
+  .rank { list-style:none; margin-top:22px; }
+  .rank li { display:flex; align-items:center; gap:14px; padding:10px 0; font-size:20px; font-weight:800; }
+  .rank b { font-size:34px; width:34px; opacity:.6; }
+  .rank .th { width:56px; height:56px; border-radius:8px; background:#fff3 center/cover; flex:none; }
+
+  /* card final */
+  .card { background:rgba(255,255,255,.12); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px);
+    border:1px solid rgba(255,255,255,.25); border-radius:24px; padding:22px; }
+  .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; margin:14px 0; }
+  .grid div { aspect-ratio:1; border-radius:6px; background:#fff3 center/cover; }
+  .btn { display:inline-block; margin-top:20px; padding:14px 24px; border-radius:99px; background:#fff; color:#111; font-weight:800; font-size:16px; border:0; pointer-events:auto; }
+
+  .hint { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 18px); left:0; right:0; text-align:center; font-size:13px; opacity:.7; animation:pulse 1.6s infinite; }
+  @keyframes pulse { 50% { opacity:.25; } }
+
+  .hearts { position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:5; }
+  .hearts i { position:absolute; bottom:-40px; font-style:normal; animation:rise linear forwards; }
+  @keyframes rise { to { transform:translateY(-115vh) rotate(40deg); opacity:0; } }
+
+  .tap { position:absolute; top:0; bottom:0; z-index:10; } .tap.l{left:0;width:33%} .tap.r{right:0;width:67%}
+  .paused .bar i { animation-play-state:paused!important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="bg"><div class="blob"></div><div class="blob"></div><div class="blob"></div></div>
+  <div class="grain"></div>
+  <div class="bars" id="bars"></div>
+  <div id="slides"></div>
+  <div class="hearts" id="hearts"></div>
+  <div class="tap l" id="tl"></div><div class="tap r" id="tr"></div>
+</div>
+
+<script>
+/* ============================================================
+   ✏️ EDITE AQUI — o resto se monta sozinho
+   Fotos: coloque na pasta "fotos/" e use o nome do arquivo.
+   ============================================================ */
+const CONFIG = {
+  ela: "meu amor",
+  ele: "Brian",
+  ano: 2026,
+  inicio: "2024-03-23T00:00:00",   // começo do namoro
+  cores: ["#ff4f8b", "#ffb347", "#7a5cff"],
+  meses: [
+    // cada cena = uma tela, com 1 a 3 fotos. r = proporção da foto (opcional)
+    { nome:"Janeiro", cenas:[
+      { titulo:"O ano virou com um beijo", frase:"e eu já sabia que 2026 ia ser nosso", fotos:["fotos/jan-beijo.jpg"], legendas:["31.12 → 2026 💚"], cores:["#1f9d55","#c0c0c0","#0f5132"] },
+      { titulo:"Masterchef: edição nós dois", frase:"a melhor receita é a gente na cozinha", fotos:["fotos/jan-pizza.jpg","fotos/jan-salgado.jpg"], legendas:["noite da pizza 🍕","noite do salgado"], cores:["#ff7a2f","#ffcc00","#d6336c"] },
+      { titulo:"Cinema, pipoca e pelúcia nova", frase:"nossa coleção só cresce, igual a gente", fotos:["fotos/jan-cinema.jpg","fotos/jan-pelucia.jpg","fotos/jan-selfie.jpg"], legendas:["A Empregada 🍿","monstra na garra","com meu amor ♥"], cores:["#ff4f8b","#ff9f43","#7a5cff"] },
+      { titulo:"Meus 21, com você do lado", frase:"o melhor presente tava do meu lado", fotos:["fotos/jan-niver.jpg","fotos/jan-bolo.jpg"], legendas:["dia de festa","21 🍓"], cores:["#3a86ff","#9ad1ff","#2bb673"] },
+    ]},
+    { nome:"Fevereiro", cenas:[
+      { titulo:"Pé na areia, coração no lugar", frase:"“eu te amo, meu bem” 💙", fotos:["fotos/fev-praia-selfie.jpg","fotos/fev-praia-ceu.jpg"], legendas:["eu te amo 💙","domingo, 8/fev ☀️"], cores:["#1e90ff","#7fd3ff","#f4d58d"] },
+      { titulo:"Cookies, Paulista e shopping", frase:"qualquer rolê vira programa com você", fotos:["fotos/fev-cookies.jpg","fotos/fev-paulista.jpg","fotos/fev-shopping.jpg"], legendas:["cookies 🍪","av. Paulista","❤️❤️"], cores:["#c08552","#ff6fb5","#4cc9f0"] },
+    ]},
+    { nome:"Março", cenas:[
+      { titulo:"Luan Santana ao vivo", frase:"e eu só conseguia olhar pra você", fotos:["fotos/mar-show.jpg","fotos/mar-show-beijo.jpg"], legendas:["Allianz Parque","eu te amo muito 🤍"], cores:["#e0115f","#ff2e2e","#3b0a45"] },
+      { titulo:"23/03 · 2 anos de nós", frase:"dois anos e eu ainda me apaixono todo dia", fotos:["fotos/mar-2anos.jpg","fotos/mar-buque.jpg"], legendas:["2 anos ❤️","o buquê"], cores:["#c1121f","#ffb4a2","#ff4d6d"] },
+      { titulo:"Lembra o que você me escreveu?", frase:"li tantas vezes que já sei de cor", fotos:["fotos/mar-2anos-carta.jpg"], legendas:["guardei pra sempre"], r:"640/1006", cores:["#ff8fab","#ffc8dd","#cdb4db"] },
+      { titulo:"Pesqueiro & Outback #1", frase:"natureza de dia, costela de noite", fotos:["fotos/mar-pesqueiro.jpg","fotos/mar-outback.jpg","fotos/mar-outback-selfie.jpg"], legendas:["Tamuatoa","nosso lugar 🥩","eu te amooo"], cores:["#2a9d8f","#e76f51","#e9c46a"] },
+    ]},
+    { nome:"Abril", cenas:[
+      { titulo:"Trem pro Brás e stand-up", frase:"rir com você é meu programa favorito", fotos:["fotos/abr-trem.jpg","fotos/abr-standup.jpg"], legendas:["Brás 🚂","Renato Albani"], cores:["#3a0ca3","#4895ef","#f72585"] },
+      { titulo:"São Roque & rodízio de burger", frase:"um brinde a nós, Rota do Vinho 🍷", fotos:["fotos/abr-saoroque-selfie.jpg","fotos/abr-saoroque-fazenda.jpg","fotos/abr-burger.jpg"], legendas:["Rota do Vinho 🍷","fazenda","Burger Surf"], cores:["#7b2cbf","#9ef01a","#ff9e00"] },
+    ]},
+    { nome:"Maio", cenas:[
+      { titulo:"Barra Bonita", frase:"bonita mesmo era a vista do meu lado", fotos:["fotos/mai-barrabonita-selfie.jpg","fotos/mai-barrabonita-letreiro.jpg"], legendas:["nós ☀️","♥ Barra Bonita"], cores:["#00b4d8","#ff006e","#ffbe0b"] },
+      { titulo:"Maior gasto do ano: figurinhas 🤡", frase:"faltava 100… e sobrou amor (e dívida)", fotos:["fotos/mai-figurinha-chat.jpg","fotos/mai-figurinha-barrado.jpg","fotos/mai-figurinha-pilha.jpg"], legendas:["“é presente pra você”","fui barrado família","R$ 600 depois…"], cores:["#ffd60a","#0077b6","#2dc653"] },
+      { titulo:"Hambúrguer caseiro & Outback #2", frase:"a gente come bem, e come junto", fotos:["fotos/mai-noite-hamburguer.jpg","fotos/mai-outback.jpg"], legendas:["feito por nós 🍔","Outback #2"], cores:["#bc4749","#f2a541","#6a040f"] },
+    ]},
+    { nome:"Junho", cenas:[
+      { titulo:"Nossa primeira Copa juntos", frase:"verde, amarelo e você 🇧🇷", fotos:["fotos/jun-copa.jpg"], legendas:["bora brasill 🇧🇷"], cores:["#009c3b","#ffdf00","#002776"] },
+      { titulo:"Dia dos Namorados", frase:"a vida é muito mais feliz com você", fotos:["fotos/jun-namorados.jpg"], legendas:["mais feliz com você"], r:"662/1168", cores:["#ff4d6d","#ffccd5","#c9184a"] },
+      { titulo:"Pânico, Toy Story e drinks", frase:"do susto ao choro, sempre de mãos dadas", fotos:["fotos/jun-cinema-panico.jpg","fotos/jun-toystory.jpg","fotos/jun-outback-drinks.jpg"], legendas:["😱","Toy Story 5","Outback #3"], cores:["#ff7b00","#3d348b","#f35b04"] },
+    ]},
+    { nome:"Julho", cenas:[
+      { titulo:"Colorados de coração", frase:"❤️🤍 e o 23 de novo", fotos:["fotos/jul-inter-selfie.jpg","fotos/jul-2307.jpg"], legendas:["colorados ❤️🤍","23_07"], cores:["#d00000","#ffffff","#9d0208"] },
+      { titulo:"Bambu, burger e Minions", frase:"um mês inteiro de pequenas aventuras", fotos:["fotos/jul-spiandorello.jpg","fotos/jul-craftburger.jpg","fotos/jul-cinema-minions.jpg"], legendas:["Spiandorello","Craft Burger","Minions 🍌"], cores:["#386641","#f4a261","#ffd60a"] },
+    ]},
+    { nome:"Agosto", cenas:[
+      { titulo:"Modo economia de bateria 🔋", frase:"tava bão… ocê chegô, ficô mió", fotos:["fotos/ago-espelho.jpg","fotos/ago-arraia.jpg"], legendas:["poucas fotos…","…mas ficô mió"], cores:["#6c757d","#ffb703","#8ecae6"] },
+    ]},
+    { nome:"Setembro", cenas:[
+      { titulo:"Inter no Morumbi", frase:"torcendo junto, no estádio e na vida", fotos:["fotos/set-morumbi-inter.jpg","fotos/set-morumbi.jpg"], legendas:["19/09 ❤️🤍","Morumbi"], cores:["#e63946","#f1faee","#2a9d8f"] },
+      { titulo:"Pastel, abacaxi & pizza doce", frase:"setembro com gosto de felicidade", fotos:["fotos/set-pastel.jpg","fotos/set-bebida-abacaxi.jpg","fotos/set-selfie-rodizio.jpg"], legendas:["noite do pastel","🍍🍍","meu amor ♥"], cores:["#f77f00","#fcbf49","#d62828"] },
+    ]},
+    { nome:"Outubro", cenas:[
+      { titulo:"31/10 · o seu dia", frase:"o dia mais importante do meu ano", fotos:["fotos/out-niver-dela.jpg"], legendas:["feliz niver, paixão 🎂"], r:"738/1308", cores:["#9d4edd","#ff70a6","#ffd670"] },
+      { titulo:"Roda-gigante, Varvito & Verity", frase:"girando o mundo sem soltar a sua mão", fotos:["fotos/out-selfie-festival.jpg","fotos/out-varvito.jpg","fotos/out-cinema-verity.jpg"], legendas:["Villa-Lobos ❤️","Varvito","Verity 🍿"], cores:["#4361ee","#90be6d","#f94144"] },
+    ]},
+    { nome:"Novembro", cenas:[
+      { titulo:"Praia & Hambúrguer dos Caseiros", frase:"primeira visita, e eu de Doritos, claro 🍔", fotos:["fotos/nov-praia-selfie.jpg","fotos/nov-praia.jpg","fotos/nov-burger.jpg"], legendas:["20/11 ❤️","🌊💙☀️","de Doritos, óbvio"], cores:["#48cae4","#023e8a","#ffb703"] },
+    ]},
+    { nome:"Dezembro", cenas:[
+      { titulo:"Primeiro susto juntos 🚗💥", frase:"o cara bateu em nós… e a gente segue inteiro", fotos:["fotos/dez-batida.jpg"], legendas:["tamo inteiros ❤️"], r:"16/10", cores:["#d00000","#3a0ca3","#ff8800"] },
+      { titulo:"E o ano nem acabou…", frase:"sábado tem Outback #4 🥩", fotos:["fotos/dez-praia-beijo.jpg"], legendas:["Outback #4 loading…"], cores:["#e85d04","#ffba08","#370617"] },
+    ]},
+  ],
+  numeros: [ // tela "em números"
+    { n:5, e:"🍿", t:"filmes no cinema", s:"de A Empregada a Verity" },
+    { n:4, e:"🥩", t:"idas ao Outback", s:"contando sábado" },
+    { n:6, e:"👩‍🍳", t:"noites de cozinha", s:"pizza, salgado, cookie…" },
+    { n:4, e:"🍔", t:"hambúrgueres", s:"um deles de Doritos" },
+    { n:2, e:"🎤", t:"shows e stand-up", s:"Luan & Renato Albani" },
+    { n:1, e:"🚗", t:"batida de carro", s:"e os dois inteiros" },
+  ],
+  top: [ // "top momentos"
+    { t:"Nossos 2 anos", f:"fotos/mar-2anos.jpg" },
+    { t:"Seu aniversário", f:"fotos/out-niver-dela.jpg" },
+    { t:"Show do Luan", f:"fotos/mar-show-beijo.jpg" },
+    { t:"Primeira Copa", f:"fotos/jun-copa.jpg" },
+    { t:"Inter no Morumbi", f:"fotos/set-morumbi-inter.jpg" },
+  ],
+  mosaico: ["fotos/jan-beijo.jpg","fotos/fev-praia-selfie.jpg","fotos/mar-2anos.jpg","fotos/abr-saoroque-selfie.jpg",
+            "fotos/mai-barrabonita-selfie.jpg","fotos/jun-copa.jpg","fotos/jul-inter-selfie.jpg","fotos/ago-espelho.jpg",
+            "fotos/set-morumbi-inter.jpg","fotos/out-selfie-festival.jpg","fotos/nov-praia-selfie.jpg","fotos/mar-show-beijo.jpg"],
+  final: "Indo pra 2027 com a mesma pessoa de 2023. Te amo, paixão.",
+};
+
+/* ============================================================ */
+const DUR = 6500;
+const $ = s => document.querySelector(s);
+const ph = f => f ? `style="background-image:url('${f}')"` : "";
+const dias = Math.max(0, Math.floor((Date.now() - new Date(CONFIG.inicio)) / 864e5));
+const todas = CONFIG.meses.flatMap(m => m.cenas.flatMap(c => c.fotos));
+const polas = c => { const n = Math.max(1, c.fotos.length), r = c.r ? `aspect-ratio:${c.r};` : "";
+  return `<div class="stack n${n}">${Array.from({length:n},(_,k) => `<div class="polaroid" style="${n===1?`width:min(80%, calc((52vh - 60px) * ${c.r?c.r.replace('/',' / '):'4 / 5'}));left:0;right:0;margin:auto`:''}">${k===n-1?'<i class="tape"></i>':''}<div class="ph" style="${r}${c.fotos[k]?`background-image:url('${c.fotos[k]}')`:''}"></div><span>${c.legendas?.[k]||""}</span></div>`).join("")}</div>`; };
+
+const slides = [
+  { cores:CONFIG.cores, html:`
+    <div class="kicker in">${CONFIG.ele} apresenta</div>
+    <h1 class="in">Nosso<br>${CONFIG.ano}<br>em fotos ♥</h1>
+    <div class="hand in">uma retrospectiva feita só pra você, ${CONFIG.ela}</div>
+    <div class="hint">toque para começar →</div>` },
+  { cores:["#ff4d6d","#2b2d42","#7a5cff"], html:`
+    <div class="kicker in">Desde 23/03/2024 a gente já soma</div>
+    <div class="big in">${dias}</div>
+    <h2 class="in">dias juntos</h2>
+    <p class="sub in">e ainda parece pouco. Bora ver 2026, mês a mês?</p>` },
+  ...CONFIG.meses.flatMap((m, i) => m.cenas.map((c, j) => ({ cores:c.cores, html:`
+    <div class="kicker in">Capítulo ${String(i+1).padStart(2,"0")} · ${j+1}/${m.cenas.length}</div>
+    <div class="month in">${m.nome}</div>
+    ${polas(c)}
+    <div class="cap in"><h3>${c.titulo}</h3>${c.frase?`<p>${c.frase}</p>`:""}</div>` }))),
+  { cores:["#ff3d7f","#ffcc00","#7a5cff"], html:`
+    <div class="kicker in">Retrospectiva 2026</div>
+    <h2 class="in" style="font-size:40px">Em números<span class="dot">.</span></h2>
+    <div class="nums">${CONFIG.numeros.map((x,i) => `<div class="tile in" style="animation-delay:${.15+i*.09}s!important"><span class="emo">${x.e}</span><b data-n="${x.n}">0</b><em>${x.t}</em><small>${x.s}</small></div>`).join("")}</div>
+    <div class="love in"><b>∞</b><span>vezes que eu disse “eu te amo”<br><i>e ainda é pouco</i></span></div>` },
+  { cores:["#7a5cff","#3ad1ff","#ff8fd8"], html:`
+    <div class="kicker in">Nossos top momentos</div>
+    <h2 class="in">Os que tocaram no repeat</h2>
+    <ol class="rank in">${CONFIG.top.map((x,i) => `<li><b>${i+1}</b><div class="th" ${ph(x.f)}></div>${x.t}</li>`).join("")}</ol>` },
+  { cores:["#c1121f","#ffb4a2","#ff4d6d"], html:`
+    <div class="stack n1" style="margin-top:0"><div class="polaroid" style="width:min(86%, calc((70vh - 60px) * 738 / 1108));left:0;right:0;margin:auto"><i class="tape"></i><div class="ph" style="aspect-ratio:738/1108;background-image:url('fotos/dez-2027.jpg')"></div><span>11.02.24 → 2027</span></div></div>` },
+  { cores:CONFIG.cores, final:true, html:`
+    <div class="card in">
+      <div class="kicker">Brian ♥ paixão · ${CONFIG.ano}</div>
+      <div class="grid">${CONFIG.mosaico.map(f=>`<div ${ph(f)}></div>`).join("")}</div>
+      <h2 style="font-size:28px">${CONFIG.final}</h2>
+    </div>
+    <div class="in" style="text-align:center"><button class="btn" id="again">Ver de novo ↺</button></div>` },
+];
+
+$("#slides").innerHTML = slides.map(s => `<div class="slide">${s.html}</div>`).join("");
+$("#bars").innerHTML = slides.map(() => `<div class="bar"><i></i></div>`).join("");
+const els = [...document.querySelectorAll(".slide")], bars = [...document.querySelectorAll(".bar i")];
+let cur = -1, timer, start, left = DUR;
+
+function setColors(c) { c.forEach((v,i) => document.documentElement.style.setProperty(["--a","--b","--c"][i], v)); }
+
+function go(i) {
+  if (i < 0) i = 0;
+  if (i >= slides.length) return;
+  cur = i;
+  els.forEach((e,k) => e.classList.toggle("on", k === i));
+  bars.forEach((b,k) => { b.style.animation = "none"; b.style.width = k < i ? "100%" : "0"; });
+  setColors(slides[i].cores);
+  els[i].querySelectorAll("[data-n]").forEach((el,k) => { const n=+el.dataset.n, t0=performance.now()+300+k*90;
+    const step=now=>{ const p=Math.min(1,Math.max(0,(now-t0)/900)); el.textContent=Math.round(n*(1-Math.pow(1-p,3))); if(p<1) requestAnimationFrame(step); };
+    el.textContent="0"; requestAnimationFrame(step); });
+  if (navigator.vibrate) navigator.vibrate(8);
+  if (slides[i].final) { hearts(); bars[i].style.width = "100%"; clearTimeout(timer); return; }
+  void bars[i].offsetWidth;
+  bars[i].style.animation = `fill ${DUR}ms linear forwards`;
+  left = DUR; run();
+}
+function run() { clearTimeout(timer); start = Date.now(); timer = setTimeout(() => go(cur + 1), left); }
+
+const st = document.createElement("style"); st.textContent = "@keyframes fill{to{width:100%}}"; document.head.appendChild(st);
+
+/* toque: esquerda volta, direita avança, segurar pausa */
+let down = 0;
+function press() { down = Date.now(); clearTimeout(timer); left -= Date.now() - start; document.body.classList.add("paused"); }
+function release(dir) {
+  document.body.classList.remove("paused");
+  if (Date.now() - down < 250) go(cur + dir); else if (!slides[cur].final) run();
+}
+[["#tl",-1],["#tr",1]].forEach(([s,d]) => {
+  const el = $(s);
+  el.addEventListener("pointerdown", press);
+  el.addEventListener("pointerup", () => release(d));
+  el.addEventListener("contextmenu", e => e.preventDefault());
+});
+document.addEventListener("click", e => { if (e.target.id === "again") go(0); });
+
+function hearts() {
+  const box = $("#hearts");
+  for (let k = 0; k < 28; k++) setTimeout(() => {
+    const h = document.createElement("i");
+    h.textContent = ["♥","💗","✨","💕"][k % 4];
+    h.style.left = Math.random()*100 + "%";
+    h.style.fontSize = 16 + Math.random()*26 + "px";
+    h.style.animationDuration = 3 + Math.random()*3 + "s";
+    box.appendChild(h); setTimeout(() => h.remove(), 6500);
+  }, k * 120);
+}
+
+// pré-carrega fotos
+todas.forEach(f => { const im = new Image(); im.src = f; });
+go(0);
+</script>
+</body>
+</html>
